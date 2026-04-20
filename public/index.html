@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Rubriqo – Premium Feedback Generator</title>
+<style>
+  :root {
+    --pad: 24px;
+    --radius: 12px;
+    --bg-base: #F7F6F3;
+    --text-main: #16181D;
+    --text-muted: #6B7280;
+    --accent: #3F5AF0;
+    --accent-hover: #3046C9;
+    --border: #E6E3DC;
+    --card-bg: #ffffff;
+    --shadow: 0 4px 20px rgba(22, 24, 29, 0.04);
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    margin: 0;
+    padding: 40px 20px;
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+  }
+
+  .page { max-width: 850px; margin: 0 auto; }
+
+  .topbar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 48px;
+    text-align: center;
+  }
+
+  .logo-text {
+    font-size: 3.8rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: var(--text-main);
+  }
+
+  .logo-text span { color: var(--accent); }
+
+  fieldset {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--pad);
+    margin: 24px 0;
+    box-shadow: var(--shadow);
+  }
+
+  legend {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    padding: 0 12px;
+    background: var(--card-bg);
+  }
+
+  label {
+    display: block;
+    margin: 16px 0 6px;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .pill {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    background: #eff2fe;
+    color: var(--accent);
+    padding: 4px 10px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+
+  input[type="text"], textarea, select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 1rem;
+    color: var(--text-main);
+    transition: all 0.2s ease;
+  }
+
+  input[type="text"]:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(63, 90, 240, 0.1);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 32px 0;
+  }
+
+  .qwrap {
+    padding: 16px;
+    border-radius: 8px;
+    background: #fafafa;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+
+  .qrow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  button {
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  button:hover { background: var(--accent-hover); }
+
+  #copy, #download {
+    background: #fff;
+    color: var(--text-main);
+    border: 1px solid var(--border);
+  }
+
+  #copy:hover, #download:hover { background: #f1f1f1; }
+
+  .status {
+    margin-top: 16px;
+    padding: 12px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    border-left: 3px solid var(--accent);
+  }
+
+  textarea#out {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    background: #f9f9f9;
+  }
+
+  @media (max-width: 600px) {
+    .qrow { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div class="logo-wrap">
+        <div class="logo-text">rubriqo<span>.</span></div>
+      </div>
+      <div class="pill">Assessment Intelligence</div>
+    </div>
+
+    <fieldset>
+      <legend>Configuration</legend>
+
+      <label for="assessmentName">Module / Assessment Name</label>
+      <input type="text" id="assessmentName" placeholder="e.g. EF3019 Academic Poster">
+
+      <div style="display:flex; align-items:center; gap:12px; margin-top:16px;">
+        <label style="margin:0;">Number of MLOs</label>
+        <select id="mloCount" style="width:80px;">
+          <option value="1" selected>1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+      </div>
+
+      <div id="mloGrid" class="grid" style="margin-top:20px;"></div>
+
+      <div class="divider"></div>
+
+      <label>MLO mid-level improvement comments</label>
+      <div id="mid3Grid" class="grid"></div>
+
+      <div class="divider"></div>
+
+      <div style="display:flex; align-items:center; gap:12px;">
+        <label style="margin:0;">Number of Questions</label>
+        <select id="questionCount" style="width:80px;">
+          <option value="1" selected>1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+          <option value="10">10</option>
+        </select>
+      </div>
+
+      <div id="qGrid" class="grid" style="margin-top:20px;"></div>
+
+      <div class="divider"></div>
+
+      <div id="commentBank">
+        <label>
+          Edit Comments for:
+          <select id="commentQuestionSelect" style="width:auto; margin-left:8px;"></select>
+        </label>
+
+        <div style="margin-top:16px; display:grid; gap:12px;">
+          <div>
+            <label class="pill">Scale 5 (Excellent)</label>
+            <textarea id="c5" rows="2"></textarea>
+          </div>
+          <div>
+            <label class="pill">Scale 4 (Good)</label>
+            <textarea id="c4" rows="2"></textarea>
+          </div>
+          <div>
+            <label class="pill">Scale 3 (Adequate)</label>
+            <textarea id="c3" rows="2"></textarea>
+          </div>
+          <div>
+            <label class="pill">Scale 2 (Weak)</label>
+            <textarea id="c2" rows="2"></textarea>
+          </div>
+          <div>
+            <label class="pill">Scale 1 (Very limited)</label>
+            <textarea id="c1" rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <label>Support Services</label>
+      <select id="supportCount" style="width:auto; margin-bottom:12px;">
+        <option value="5">5</option>
+        <option value="10">10</option>
+      </select>
+      <div id="supportGrid"></div>
+
+      <div class="buttons" style="margin-top:32px; display:flex; gap:12px;">
+        <button id="generate" type="button">Generate HTML</button>
+        <button id="copy" type="button">Copy</button>
+        <button id="download" type="button">Download</button>
+      </div>
+
+      <div id="status" class="status">Ready.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Output Code</legend>
+      <textarea id="out" rows="10" placeholder="Generated code will appear here..."></textarea>
+    </fieldset>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const COMMENTS = {};
+
+      function setStatus(msg, isErr = false) {
+        const el = document.getElementById("status");
+        el.textContent = msg;
+        el.style.color = isErr ? "#e07b7b" : "var(--text-muted)";
+      }
+
+      function getMloIds() {
+        const mCount = Number(document.getElementById("mloCount").value);
+        const ids = [];
+
+        for (let i = 1; i <= mCount; i++) {
+          const v = (document.getElementById("mloId" + i)?.value || "").trim();
+          ids.push(v || `MLO${i}`);
+        }
+
+        return ids;
+      }
+
+      function refreshMloOptions() {
+        const ids = getMloIds();
+        const qCount = parseInt(document.getElementById("questionCount")?.value || 1, 10);
+
+        for (let i = 1; i <= qCount; i++) {
+          const sel = document.getElementById(`q${i}_mlo`);
+          if (!sel) continue;
+
+          const prev = sel.value;
+          sel.innerHTML =
+            `<option value="NONE">Not mapped</option>` +
+            ids.map(id => `<option value="${id}">${id}</option>`).join("");
+
+          sel.value = (prev === "NONE" || ids.includes(prev)) ? prev : "NONE";
+        }
+
+        ids.forEach((id, idx) => {
+          const header = document.getElementById(`mid3_label_${idx + 1}`);
+          if (header) header.textContent = `${id} Scale 3 Improvement`;
+        });
+      }
+
+      function attachMloInputListeners() {
+        const mCount = Number(document.getElementById("mloCount").value);
+        for (let i = 1; i <= mCount; i++) {
+          const input = document.getElementById(`mloId${i}`);
+          if (input) {
+            input.addEventListener("input", refreshMloOptions);
+          }
+        }
+      }
+
+      function buildInputs() {
+        const mCount = Number(document.getElementById("mloCount").value);
+        const qCount = parseInt(document.getElementById("questionCount")?.value || 1, 10);
+
+        const mGrid = document.getElementById("mloGrid");
+        const midGrid = document.getElementById("mid3Grid");
+        const qGrid = document.getElementById("qGrid");
+
+        mGrid.innerHTML = "";
+        midGrid.innerHTML = "";
+        qGrid.innerHTML = "";
+
+        for (let i = 1; i <= mCount; i++) {
+          mGrid.innerHTML += `
+            <div class="qwrap">
+              <label>MLO ${i} label</label>
+              <input type="text" id="mloId${i}" value="MLO${i}">
+              <label>MLO ${i} text</label>
+              <input type="text" id="mloText${i}">
+            </div>
+          `;
+
+          midGrid.innerHTML += `
+            <div class="qwrap">
+              <label id="mid3_label_${i}">MLO${i} Generic improvement comment for MLO</label>
+              <input type="text" id="mid3_mlo${i}" placeholder="To strengthen your work further...">
+            </div>
+          `;
+        }
+
+        for (let i = 1; i <= qCount; i++) {
+          qGrid.innerHTML += `
+            <div class="qwrap">
+              <div class="qrow">
+                <div>
+                  <label>Question ${i}</label>
+                  <input type="text" id="q${i}">
+                </div>
+                <div>
+                  <label>Linked MLO</label>
+                  <select id="q${i}_mlo"></select>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        attachMloInputListeners();
+        refreshMloOptions();
+      }
+
+      function renderCommentSelect() {
+        const sel = document.getElementById("commentQuestionSelect");
+        const qCount = parseInt(document.getElementById("questionCount")?.value || 1, 10);
+        const prev = sel.value || "q1";
+
+        sel.innerHTML = "";
+
+        for (let i = 1; i <= qCount; i++) {
+          sel.innerHTML += `<option value="q${i}">Question ${i}</option>`;
+        }
+
+        const opts = Array.from(sel.options).map(o => o.value);
+        sel.value = opts.includes(prev) ? prev : (opts[0] || "q1");
+        sel.onchange = () => loadComments(sel.value);
+
+        loadComments(sel.value);
+      }
+
+      function loadComments(qid) {
+        ["c5", "c4", "c3", "c2", "c1"].forEach(c => {
+          const area = document.getElementById(c);
+          area.value = (COMMENTS[qid]?.[c.slice(1)] || []).join("\n");
+
+          area.oninput = () => {
+            if (!COMMENTS[qid]) COMMENTS[qid] = {};
+            COMMENTS[qid][c.slice(1)] = area.value
+              .split("\n")
+              .map(l => l.trim())
+              .filter(l => l !== "")
+              .slice(0, 2);
+          };
+        });
+      }
+
+      function buildSupport() {
+        const sGrid = document.getElementById("supportGrid");
+        const count = Number(document.getElementById("supportCount").value);
+
+        sGrid.innerHTML = "";
+
+        for (let i = 1; i <= count; i++) {
+          sGrid.innerHTML += `
+            <div class="qrow" style="margin-bottom:8px;">
+              <input type="text" id="sl${i}" placeholder="Label">
+              <input type="text" id="st${i}" placeholder="Feedback text">
+            </div>
+          `;
+        }
+      }
+
+      function collectPayload() {
+        const assessmentName =
+          (document.getElementById("assessmentName").value || "").trim() ||
+          "Rubriqo Generator";
+
+        const mloCount = Number(document.getElementById("mloCount").value);
+        const mlos = [];
+        for (let i = 1; i <= mloCount; i++) {
+          mlos.push({
+            id: (document.getElementById("mloId" + i)?.value || "").trim() || `MLO${i}`,
+            text: (document.getElementById("mloText" + i)?.value || "").trim()
+          });
+        }
+
+        const mid3 = {};
+        for (let i = 1; i <= mloCount; i++) {
+          const id = (document.getElementById("mloId" + i)?.value || "").trim() || `MLO${i}`;
+          mid3[id] =
+            (document.getElementById("mid3_mlo" + i)?.value || "").trim() ||
+            "To strengthen your work further, apply this learning outcome more consistently.";
+        }
+
+        const questionCount = parseInt(document.getElementById("questionCount")?.value || 1, 10);
+        const questions = [];
+        for (let i = 1; i <= questionCount; i++) {
+          const label = (document.getElementById("q" + i)?.value || "").trim();
+          const mlo = document.getElementById("q" + i + "_mlo")?.value || "NONE";
+
+          questions.push({
+            id: "q" + i,
+            label,
+            mlo,
+            comments: COMMENTS["q" + i] || {}
+          });
+        }
+
+        const supportCount = Number(document.getElementById("supportCount").value);
+        const supports = [];
+        for (let i = 1; i <= supportCount; i++) {
+          const label = (document.getElementById("sl" + i)?.value || "").trim();
+          const text = (document.getElementById("st" + i)?.value || "").trim();
+          if (label || text) {
+            supports.push({ label, text });
+          }
+        }
+
+        return { assessmentName, mlos, mid3, questions, supports };
+      }
+
+      document.getElementById("generate").addEventListener("click", async () => {
+        try {
+          const payload = collectPayload();
+
+          const res = await fetch("/api/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          const data = await res.json();
+
+if(!res.ok) {
+  throw new Error(data?.detail || data?.error || "Generation failed");
+}
+
+          document.getElementById("out").value = data.html || "";
+          setStatus("Generated successfully!");
+        } catch (err) {
+          console.error(err);
+          setStatus(String(err.message || err), true);
+        }
+      });
+
+      document.getElementById("copy").addEventListener("click", async () => {
+        const content = document.getElementById("out").value;
+        if (!content.trim()) {
+          setStatus("Nothing to copy yet.", true);
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(content);
+          setStatus("Copied to clipboard.");
+        } catch (err) {
+          console.error(err);
+          setStatus("Copy failed.", true);
+        }
+      });
+
+      document.getElementById("download").addEventListener("click", () => {
+        const content = document.getElementById("out").value;
+        if (!content.trim()) {
+          setStatus("Nothing to download yet.", true);
+          return;
+        }
+
+        const blob = new Blob([content], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "rubriqo_template.html";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        URL.revokeObjectURL(url);
+        setStatus("Downloaded file.");
+      });
+
+      document.getElementById("mloCount").addEventListener("change", () => {
+        buildInputs();
+      });
+
+      document.getElementById("questionCount").addEventListener("change", () => {
+        buildInputs();
+        renderCommentSelect();
+      });
+
+      document.getElementById("supportCount").addEventListener("change", () => {
+        buildSupport();
+      });
+
+      buildInputs();
+      renderCommentSelect();
+      buildSupport();
+      refreshMloOptions();
+    });
+  </script>
+</body>
+</html>
