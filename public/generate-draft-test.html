@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Generate Draft Test</title>
+</head>
+<body>
+  <h1>Generate Draft Test</h1>
+
+  <label>Report type:</label><br>
+  <input id="reportType" type="text"><br><br>
+
+  <label>Purpose:</label><br>
+  <input id="purpose" type="text"><br><br>
+
+  <label>Criteria/areas:</label><br>
+  <textarea id="criteria" rows="8" cols="60"></textarea><br><br>
+
+  <button onclick="showInputs()">Generate Draft</button>
+
+  <h2>Output</h2>
+  <pre id="output"></pre>
+
+  <script>
+    function showInputs() {
+      const data = {
+        reportType: document.getElementById("reportType").value,
+        purpose: document.getElementById("purpose").value,
+        criteria: document.getElementById("criteria").value
+      };
+
+      document.getElementById("output").textContent =
+        JSON.stringify(data, null, 2);
+    }
+  </script>
+</body>
+</html>
